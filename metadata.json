@@ -1,0 +1,6 @@
+{
+  "name": "工业机器人认知与控制虚拟实验平台",
+  "description": "基于 ROBOGUIDE 与 MATLAB 的立体化实践教学平台，涵盖运动学、动力学及轨迹规划等内容。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
