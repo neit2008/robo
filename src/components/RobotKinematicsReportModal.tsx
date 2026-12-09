@@ -415,7 +415,7 @@ ${notes}
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-[11px] font-bold text-blue-700 tracking-wider uppercase mb-1">
-                    智能制造学院实验中心 · 机械臂虚拟仿真实验室
+                    机械臂虚拟仿真实验室
                   </div>
                   <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                     工业机器人运动学计算与仿真实验报告
@@ -709,9 +709,6 @@ ${notes}
                 <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
                   <div className="text-[11px] font-bold text-slate-700">
                     指导教师: <span className="font-serif text-slate-900 text-xs">{instructor}</span>
-                  </div>
-                  <div className="text-[10px] text-slate-400 font-mono">
-                    智能制造学院实验中心
                   </div>
                 </div>
               </div>

@@ -257,10 +257,10 @@ export const ComprehensiveLabReportModal: React.FC<ComprehensiveLabReportModalPr
                   </div>
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-slate-950 font-serif">
-                      智能制造学院实验中心
+                      工业机器人虚拟实验教学平台
                     </h3>
                     <p className="text-xs text-slate-500 font-mono tracking-wider uppercase">
-                      School of Intelligent Manufacturing Experimental Center
+                      Industrial Robotics Virtual Laboratory System
                     </p>
                   </div>
                 </div>
@@ -533,7 +533,6 @@ export const ComprehensiveLabReportModal: React.FC<ComprehensiveLabReportModalPr
                   指导教师：<span className="font-serif font-bold text-slate-900 text-base">{selectedInstructor}</span>
                 </div>
                 <div>综合实验归档校验码：<span className="font-mono text-[10px] text-slate-500">SHA256: 8D14-ALL-FANUC-2026-{student.studentId}</span></div>
-                <div className="text-slate-500 text-[11px]">智能制造学院实验中心 · 工业机器人认知与控制实践课程</div>
               </div>
             </div>
           </div>

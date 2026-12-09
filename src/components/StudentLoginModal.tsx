@@ -91,7 +91,7 @@ export const StudentLoginModal: React.FC<StudentLoginModalProps> = ({
     const newProfile: StudentProfile = {
       studentId: cleanId,
       studentName: cleanName,
-      className: className.trim() || '智能制造学院',
+      className: className.trim() || '机器人工程2024级',
       stationId: stationId.trim() || selectedModelMeta.defaultStation,
       robotModel,
       instructor,

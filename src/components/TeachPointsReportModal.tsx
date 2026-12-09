@@ -278,10 +278,10 @@ export const TeachPointsReportModal: React.FC<TeachPointsReportModalProps> = ({
                   </div>
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-slate-950 font-serif">
-                      智能制造学院实验中心
+                      工业机器人虚拟实验教学平台
                     </h3>
                     <p className="text-xs text-slate-500 font-mono tracking-wider uppercase">
-                      School of Intelligent Manufacturing Experimental Center
+                      Industrial Robotics Teach & Simulation
                     </p>
                   </div>
                 </div>
@@ -431,7 +431,6 @@ export const TeachPointsReportModal: React.FC<TeachPointsReportModalProps> = ({
                   指导教师：<span className="font-serif font-bold text-slate-900 text-base">{selectedInstructor}</span>
                 </div>
                 <div>数字实验报告哈希：<span className="font-mono text-[10px] text-slate-500">SHA256: 4C28-TEACH-LRM4S-{student.studentId}</span></div>
-                <div className="text-slate-500 text-[11px]">智能制造学院实验中心 · FANUC 工业机器人离线示教编程工作站</div>
               </div>
             </div>
           </div>

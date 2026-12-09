@@ -252,7 +252,7 @@ export default function LabSafetyQuiz({ student }: { student?: StudentProfile } 
       ['合格标准', '满分 100 分 · 80 分及格'],
       ['答题统计', `共 ${rec.totalQuestions} 题，答对 ${rec.correctCount} 题`],
       ['实训设备机型', 'FANUC LR Mate 200iD/4S (紧凑短臂型) / 六轴工业机器人'],
-      ['考评机构', '智能制造学院实验中心 · 安全管理委员会'],
+      ['指导教师', getStoredStudent().instructor],
       ['生成时间', new Date().toLocaleString('zh-CN', { hour12: false })],
       [],
       ['=== 试卷逐题作答及安全规范解析明细 ===', '', '', '', ''],
@@ -332,8 +332,8 @@ export default function LabSafetyQuiz({ student }: { student?: StudentProfile } 
       studentInfo: {
         name: rec.studentName,
         studentId: rec.studentId,
-        institution: "智能制造与机器人工程学院",
-        laboratory: "工业机器人认知与控制虚拟仿真实验室"
+        instructor: getStoredStudent().instructor,
+        laboratory: "工业机器人虚拟仿真实验室"
       },
       assessmentSummary: {
         totalScore: rec.score,
@@ -392,7 +392,7 @@ export default function LabSafetyQuiz({ student }: { student?: StudentProfile } 
 <body>
   <div class="cert-card">
     <div class="header">
-      <div style="font-size: 12px; font-weight: bold; color: #2563eb; letter-spacing: 2px;">智能制造与机器人工程实践创新中心</div>
+      <div style="font-size: 12px; font-weight: bold; color: #2563eb; letter-spacing: 2px;">工业机器人虚拟仿真实验室</div>
       <div class="title">工业机器人实验室安全准入考核合格凭证</div>
       <div class="subtitle">CERTIFICATE OF INDUSTRIAL ROBOTICS LABORATORY SAFETY QUALIFICATION</div>
       <div class="badge">${rec.isPassed ? '✔ 准入资格考核通过 (QUALIFIED)' : '✖ 准入考核未合格 (FAILED)'}</div>
@@ -427,7 +427,7 @@ export default function LabSafetyQuiz({ student }: { student?: StudentProfile } 
     </div>
 
     <div class="footer">
-      <div>发证机构：工业机器人认知与控制虚拟仿真平台</div>
+      <div>指导教师：${getStoredStudent().instructor}</div>
       <div>验证编码：${rec.id}</div>
     </div>
   </div>
@@ -455,7 +455,8 @@ export default function LabSafetyQuiz({ student }: { student?: StudentProfile } 
 证书编号：${rec.id}
 考核时间：${rec.date}
 实训机型：FANUC LR Mate 200iD/4S (紧凑短臂型)
-验证状态：智能制造学院安全考核系统已备案认证`;
+指导教师：${getStoredStudent().instructor}
+验证状态：安全考核系统已备案认证`;
 
     navigator.clipboard.writeText(text).then(() => {
       setCopyFeedback(true);

@@ -7,6 +7,45 @@
     <meta name="description" content="基于 ROBOGUIDE 与 MATLAB 的立体化实践教学平台，涵盖运动学、动力学及轨迹规划等内容。" />
     <meta property="og:title" content="工业机器人认知与控制虚拟实验平台" />
     <meta property="og:description" content="基于 ROBOGUIDE 与 MATLAB 的立体化实践教学平台，涵盖运动学、动力学及轨迹规划等内容。" />
+    <script>
+      (function () {
+        function isExtensionError(filename, message, stack) {
+          var f = String(filename || '');
+          var m = String(message || '');
+          var s = String(stack || '');
+          return (
+            f.indexOf('chrome-extension://') === 0 ||
+            f.indexOf('moz-extension://') === 0 ||
+            f.indexOf('safari-extension://') === 0 ||
+            s.indexOf('chrome-extension://') !== -1 ||
+            s.indexOf('moz-extension://') !== -1 ||
+            (m.indexOf("Blocked a frame with origin") !== -1 &&
+              (s.indexOf('get-video-src') !== -1 || s.indexOf('video-src-sniff') !== -1 || f === ''))
+          );
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (isExtensionError(e.filename, e.message, e.error && e.error.stack)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          'unhandledrejection',
+          function (e) {
+            var r = e.reason;
+            if (r && isExtensionError('', r.message || r, r.stack)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

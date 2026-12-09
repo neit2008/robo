@@ -112,7 +112,7 @@ export const SafetyExamReportModal: React.FC<SafetyExamReportModalProps> = ({
                   {student.studentName} ({student.studentId})
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400">智能制造学院实验中心 · 真实考评数据与题目核验</p>
+              <p className="text-[11px] text-slate-400">真实考评数据与题目核验</p>
             </div>
           </div>
 
@@ -196,10 +196,10 @@ export const SafetyExamReportModal: React.FC<SafetyExamReportModalProps> = ({
                   </div>
                   <div>
                     <h3 className="text-xl font-bold tracking-tight text-slate-950 font-serif">
-                      智能制造学院实验中心
+                      工业机器人虚拟实验教学平台
                     </h3>
                     <p className="text-xs text-slate-500 font-mono tracking-wider uppercase">
-                      School of Intelligent Manufacturing Experimental Center
+                      Industrial Robotics Safety Assessment
                     </p>
                   </div>
                 </div>
@@ -393,7 +393,6 @@ export const SafetyExamReportModal: React.FC<SafetyExamReportModalProps> = ({
                   指导教师：<span className="font-serif font-bold text-slate-900 text-base">{selectedInstructor}</span>
                 </div>
                 <div>考评系统核验哈希：<span className="font-mono text-[10px] text-slate-500">SHA256: 9E7A-F820-SAFE-2026-{student.studentId}</span></div>
-                <div className="text-slate-500 text-[11px]">智能制造学院实验中心 · 考评成绩本学年全程备案有效</div>
               </div>
             </div>
           </div>

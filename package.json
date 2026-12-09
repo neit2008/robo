@@ -17,7 +17,7 @@
   },
   "build": {
     "appId": "com.smartmanufacturing.robotlab",
-    "productName": "智能制造学院-工业机器人虚拟实验平台",
+    "productName": "工业机器人虚拟实验平台",
     "directories": {
       "output": "dist_electron"
     },

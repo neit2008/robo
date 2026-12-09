@@ -9,7 +9,7 @@ function createWindow() {
     height: 900,
     minWidth: 1024,
     minHeight: 720,
-    title: '智能制造学院实验中心 - 工业机器人认知与控制虚拟实验平台',
+    title: '工业机器人认知与控制虚拟实验平台',
     icon: path.join(__dirname, '../public/favicon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -60,11 +60,11 @@ function setupMenu() {
       label: '实验教学平台',
       submenu: [
         {
-          label: '关于智能制造实验中心',
+          label: '关于虚拟实验平台',
           click: () => {
             if (mainWindow) {
               mainWindow.webContents.executeJavaScript(`
-                console.log('智能制造学院实验中心 · 工业机器人虚实一体教学系统');
+                console.log('工业机器人虚实一体教学系统');
               `);
             }
           }
