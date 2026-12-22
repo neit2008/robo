@@ -23,8 +23,7 @@ import {
   LogIn,
   Layers,
   Award,
-  Download,
-  Landmark
+  Download
 } from 'lucide-react';
 import RobotArmSimulator, { DHParam } from './components/RobotArmSimulator';
 import RoboguideSimulator from './components/RoboguideSimulator';
@@ -468,13 +467,6 @@ export default function App() {
               <ShieldCheck className="w-4 h-4 text-amber-600" />
               安全准入学习与考核
             </a>
-            <a 
-              href="#ideology"
-              className="px-6 py-2.5 bg-white text-red-800 text-sm font-bold rounded border border-red-200 hover:bg-red-50 transition flex items-center gap-2"
-            >
-              <Landmark className="w-4 h-4 text-red-700" />
-              课程思政案例
-            </a>
             <button
               onClick={() => handleTriggerExport('comprehensive')}
               className="px-6 py-2.5 bg-slate-900 text-white text-sm font-bold rounded hover:bg-slate-800 transition flex items-center gap-2 cursor-pointer shadow-sm"
@@ -707,7 +699,6 @@ export default function App() {
         <div className="flex gap-4 mt-2 md:mt-0">
           <span>仿真步长: 0.001s</span>
           <span className="text-blue-400">求解器: ode45</span>
-          <span className="opacity-50">© 2026 工业机器人教学实验室</span>
         </div>
       </footer>
 

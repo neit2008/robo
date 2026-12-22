@@ -385,8 +385,6 @@ export const IdeologicalCasesSection: React.FC<IdeologicalCasesSectionProps> = (
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 text-xs font-semibold text-red-700 tracking-wide mb-2">
               <Landmark className="w-4 h-4 shrink-0" />
-              <span>课程思政示范专栏</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
               <span className="text-slate-500 font-normal">智造强国 · 工程伦理 · 大国工匠</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance">
@@ -416,7 +414,7 @@ export const IdeologicalCasesSection: React.FC<IdeologicalCasesSectionProps> = (
         {/* Interactive Case Selector Bar (4 Editorial Tabs) */}
         <div
           role="tablist"
-          aria-label="课程思政案例选择"
+          aria-label="大国工程案例选择"
           className="grid grid-cols-2 lg:grid-cols-4 gap-3 my-8"
         >
           {IDEOLOGICAL_CASES.map(item => {
