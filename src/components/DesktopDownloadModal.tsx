@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Zap,
   FolderArchive,
-  Terminal,
+  HardDrive,
   AlertTriangle,
   Loader2,
 } from 'lucide-react';
@@ -20,7 +20,7 @@ interface DesktopDownloadModalProps {
   onClose: () => void;
 }
 
-type DownloadKey = 'zip' | 'html' | null;
+type DownloadKey = 'exe' | 'zip' | 'html' | null;
 
 export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloadModalProps) {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
@@ -55,7 +55,7 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
     key: Exclude<DownloadKey, null>,
     relativeUrl: string,
     suggestedFileName: string,
-    expectZip: boolean
+    format: 'exe' | 'zip' | 'html'
   ) => {
     setDownloading(key);
     setDownloadError(null);
@@ -73,14 +73,25 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
       }
 
       const bytes = new Uint8Array(buffer);
-      if (expectZip) {
-        // Verify PK zip magic header (0x50 0x4B) to guarantee this is a valid ZIP and never an HTML fallback page
+      if (format === 'exe') {
+        // Verify PE32 Windows executable MZ magic header (0x4D 0x5A)
+        if (bytes[0] !== 0x4d || bytes[1] !== 0x5a) {
+          throw new Error('Windows 安装程序文件头校验失败，请刷新页面后重试');
+        }
+      } else if (format === 'zip') {
+        // Verify PK zip magic header (0x50 0x4B)
         if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
           throw new Error('压缩包头校验失败，请刷新页面后重试下载');
         }
       }
 
-      const mimeType = expectZip ? 'application/zip' : 'text/html;charset=utf-8';
+      const mimeType =
+        format === 'exe'
+          ? 'application/vnd.microsoft.portable-executable'
+          : format === 'zip'
+          ? 'application/zip'
+          : 'text/html;charset=utf-8';
+
       const blob = new Blob([buffer], { type: mimeType });
       const blobUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
@@ -134,13 +145,13 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-lg text-white">打包下载到 Windows 桌面</h3>
+                <h3 className="font-bold text-lg text-white">Windows 桌面系统安装包下载</h3>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">
-                  绿色免安装 · 100% 离线可用
+                  标准 .EXE 安装向导 · 100% 离线可用
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                已全面校验压缩包完整性，内嵌全部仿真引擎与教学资源，解压即开不白屏
+                支持双击运行标准 Windows 安装程序，自动创建桌面快捷方式、开始菜单及系统卸载项
               </p>
             </div>
           </div>
@@ -174,32 +185,40 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-5">
-          {/* 模式一：Windows 桌面绿色便携版 (.zip) */}
-          <div className="rounded-xl border-2 border-blue-500 bg-blue-50/40 p-5 relative overflow-hidden">
+          {/* 模式一：标准 Windows 系统安装包 (.exe) - 首选推荐 */}
+          <div className="rounded-xl border-2 border-blue-600 bg-blue-50/50 p-5 relative overflow-hidden">
             <div className="absolute top-0 right-0 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg flex items-center gap-1 shadow-sm">
               <Sparkles className="w-3 h-3" />
-              <span>实训机房首选 · 独立桌面窗口</span>
+              <span>官方推荐 · 标准 Windows 安装程序</span>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">
-                    <FolderArchive className="w-4 h-4" />
+                  <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm">
+                    <HardDrive className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-slate-900 text-base">
-                    Windows 桌面绿色便携版 (.zip)
-                  </h4>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-base">
+                      Windows 系统标准安装包 (.exe)
+                    </h4>
+                    <span className="text-[11px] text-blue-700 font-medium">
+                      适用 Windows 10 / 11 · 中文安装向导 · 无需管理员权限即可一键安装
+                    </span>
+                  </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
-                  内置完整自包含离线核心与 Windows 启动脚本，解压后双击 <code className="bg-white px-1 py-0.5 rounded border border-blue-200 font-mono text-blue-900">Start-RobotLab.bat</code> 即可以无地址栏独立桌面应用窗口运行。
+                  标准 NSIS 中文安装向导，可自定义安装路径，自动创建<strong>桌面图标</strong>、<strong>开始菜单快捷方式</strong>与<strong>控制面板卸载项</strong>，内置独立无框窗口启动器，100% 离线运行。
                 </p>
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
                   <span className="flex items-center gap-1 text-emerald-700 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> 纯净免安装 · 无跨域白屏
+                    <CheckCircle2 className="w-3.5 h-3.5" /> 体积小巧 (~4.2 MB 秒级下载)
                   </span>
                   <span className="flex items-center gap-1 text-emerald-700 font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> 含桌面快捷方式生成脚本
+                    <CheckCircle2 className="w-3.5 h-3.5" /> 支持系统一键干净卸载
+                  </span>
+                  <span className="flex items-center gap-1 text-emerald-700 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> PE 文件头实时校验
                   </span>
                 </div>
               </div>
@@ -210,15 +229,15 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
                   disabled={downloading !== null || isLocalFileMode}
                   onClick={() =>
                     triggerVerifiedDownload(
-                      'zip',
-                      './downloads/robot-lab-windows-portable.zip',
-                      '工业机器人虚拟实验平台-Windows桌面便携版.zip',
-                      true
+                      'exe',
+                      './downloads/robot-lab-windows-setup.exe',
+                      '工业机器人虚拟实验平台-Windows安装包-v1.0.1.exe',
+                      'exe'
                     )
                   }
                   className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer text-center"
                 >
-                  {downloading === 'zip' ? (
+                  {downloading === 'exe' ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>校验并下载中...</span>
@@ -226,34 +245,86 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
                   ) : (
                     <>
                       <Download className="w-4 h-4" />
-                      <span>下载便携版 ZIP</span>
+                      <span>下载 Windows 安装包 (.exe)</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            {/* 解压运行步骤 */}
-            <div className="mt-4 pt-3.5 border-t border-blue-200/80 bg-white/70 rounded-lg p-3 text-xs text-slate-700 space-y-1">
-              <div className="font-bold text-slate-800">解压与使用步骤（请先解压再运行）：</div>
+            {/* 安装指引 */}
+            <div className="mt-4 pt-3.5 border-t border-blue-200/80 bg-white/80 rounded-lg p-3 text-xs text-slate-700 space-y-1">
+              <div className="font-bold text-slate-800">Windows 安装步骤：</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1.5 text-[11px]">
                 <div className="bg-blue-100/60 p-2 rounded border border-blue-200">
-                  <span className="font-bold text-blue-900 block">第一步：右键全部解压</span>
-                  <span className="text-slate-600">解压到桌面或 D 盘（勿在压缩包内直接双击）</span>
+                  <span className="font-bold text-blue-900 block">第一步：双击安装程序</span>
+                  <span className="text-slate-600">若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」</span>
                 </div>
                 <div className="bg-blue-100/60 p-2 rounded border border-blue-200">
-                  <span className="font-bold text-blue-900 block">第二步：双击独立启动</span>
-                  <span className="text-slate-600">双击「Start-RobotLab.bat」启动独立窗口</span>
+                  <span className="font-bold text-blue-900 block">第二步：选择目录安装</span>
+                  <span className="text-slate-600">默认安装至当前用户目录，机房普通账号也可安装</span>
                 </div>
                 <div className="bg-blue-100/60 p-2 rounded border border-blue-200">
-                  <span className="font-bold text-blue-900 block">第三步：一键桌面图标</span>
-                  <span className="text-slate-600">双击「Create-Desktop-Shortcut.vbs」生成图标</span>
+                  <span className="font-bold text-blue-900 block">第三步：点击桌面图标启动</span>
+                  <span className="text-slate-600">完成后勾选立即启动，或随时双击桌面图标运行</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 模式二：单文件离线免解压桌面版 (.html) */}
+          {/* 模式二：Windows 桌面绿色便携版 (.zip) */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5 hover:border-slate-300 transition">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center font-bold">
+                    <FolderArchive className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm">
+                      Windows 绿色免安装便携版 (.zip)
+                    </h4>
+                    <span className="text-[10px] text-slate-600 font-medium">
+                      适合 U 盘拷贝携带 · 解压即开，不写入系统注册表
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  右键全部解压后，直接双击 <code className="bg-white px-1 py-0.5 rounded border border-slate-200 font-mono text-slate-800">Start-RobotLab.bat</code> 或 <code className="bg-white px-1 py-0.5 rounded border border-slate-200 font-mono text-slate-800">app\index.html</code> 即可离线打开。
+                </p>
+              </div>
+
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  disabled={downloading !== null || isLocalFileMode}
+                  onClick={() =>
+                    triggerVerifiedDownload(
+                      'zip',
+                      './downloads/robot-lab-windows-portable.zip',
+                      '工业机器人虚拟实验平台-Windows绿色便携版.zip',
+                      'zip'
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:bg-slate-400 text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
+                >
+                  {downloading === 'zip' ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>正在下载...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5" />
+                      <span>下载绿色版 ZIP</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 模式三：单文件离线免解压桌面版 (.html) */}
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 hover:border-indigo-300 transition">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5">
@@ -266,12 +337,12 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
                       单文件免解压离线版 (.html)
                     </h4>
                     <span className="text-[10px] text-indigo-700 font-medium">
-                      下载即为一个完整程序文件 · 无需解压 · 直接放到桌面双击打开
+                      下载即为一个完整程序文件 · 无需安装与解压 · Windows / macOS 通用
                     </span>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  将全部三维仿真、示教编程、安全考核、思政图文与 PDF 报告导出引擎打包为单个文件，支持 Windows 与 macOS 直接双击脱网运行。
+                  将全部三维仿真、示教编程、安全考核、思政图文与 PDF 报告导出引擎打包为单个文件，直接放到桌面双击即可离线打开。
                 </p>
               </div>
 
@@ -284,7 +355,7 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
                       'html',
                       './downloads/robot-lab-offline-standalone.html',
                       '工业机器人虚拟实验平台-离线单文件版.html',
-                      false
+                      'html'
                     )
                   }
                   className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
@@ -305,25 +376,20 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
             </div>
           </div>
 
-          {/* 模式三：安装为独立桌面 App（PWA 模式） */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5 hover:border-slate-300 transition">
+          {/* 模式四：浏览器应用模式 */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-slate-300 transition">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">
-                    <Monitor className="w-4 h-4" />
+                  <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">
+                    <Monitor className="w-3.5 h-3.5" />
                   </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm">
-                      一键固定为桌面独立应用 (浏览器应用模式)
-                    </h4>
-                    <span className="text-[10px] text-emerald-700 font-medium">
-                      免下载 · 自动同步最新版本 · 支持任务栏与桌面图标
-                    </span>
-                  </div>
+                  <h4 className="font-bold text-slate-900 text-sm">
+                    一键固定为桌面独立应用 (浏览器应用模式)
+                  </h4>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  通过 Microsoft Edge 或 Google Chrome 将当前页面安装为桌面应用，拥有独立窗口与专属快捷图标。
+                <p className="text-xs text-slate-600">
+                  无需下载文件，通过 Edge / Chrome 直接将当前网页固定为独立桌面窗口与任务栏图标。
                 </p>
               </div>
 
@@ -331,7 +397,7 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
                 <button
                   type="button"
                   onClick={handleInstallPWA}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
                 >
                   <Zap className="w-3.5 h-3.5 text-amber-400" />
                   <span>{isInstalled ? '已安装在桌面' : '固定到桌面'}</span>
@@ -345,27 +411,13 @@ export default function DesktopDownloadModal({ isOpen, onClose }: DesktopDownloa
               </div>
             )}
           </div>
-
-          {/* 实验室管理员：本地打包 EXE 说明 */}
-          <div className="bg-slate-900 text-slate-300 rounded-xl p-4 text-xs space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white font-bold">
-                <Terminal className="w-4 h-4 text-blue-400" />
-                <span>实验室管理员 / 本地构建原生 EXE 说明</span>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono">scripts/package-windows-exe.bat</span>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              若需自行构建带完整 Electron 内核的原生安装程序，请在 Windows 电脑拉取源码后双击 <code className="bg-slate-800 text-blue-300 px-1 py-0.5 rounded font-mono">scripts/package-windows-exe.bat</code> 自动生成。日常教学与学生离线使用推荐直接下载上方的「便携版 ZIP」或「单文件离线版」。
-            </p>
-          </div>
         </div>
 
         {/* Modal Footer */}
         <div className="bg-slate-100 border-t border-slate-200 px-6 py-3.5 flex items-center justify-between shrink-0">
           <div className="text-[11px] text-slate-500 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>离线桌面包完整性实时校验</span>
+            <span>离线桌面包与 Windows 安装程序完整性实时校验</span>
           </div>
           <button
             type="button"

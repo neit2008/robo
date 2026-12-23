@@ -1,16 +1,18 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
+const fs = require('fs');
 const path = require('path');
 
 let mainWindow = null;
 
 function createWindow() {
+  const iconPath = path.join(__dirname, '../public/favicon.ico');
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
     minWidth: 1024,
     minHeight: 720,
     title: '工业机器人认知与控制虚拟实验平台',
-    icon: path.join(__dirname, '../public/favicon.ico'),
+    ...(fs.existsSync(iconPath) ? { icon: iconPath } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,

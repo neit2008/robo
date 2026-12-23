@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -16,24 +16,20 @@
     "package:exe": "npm run build && electron-builder --win --x64"
   },
   "build": {
-    "appId": "com.smartmanufacturing.robotlab",
+    "appId": "com.robotlab.desktop",
     "productName": "工业机器人虚拟实验平台",
     "directories": {
       "output": "dist_electron"
     },
     "files": [
       "dist/**/*",
+      "!dist/downloads/**/*",
       "electron/**/*",
       "package.json"
     ],
     "win": {
+      "signAndEditExecutable": false,
       "target": [
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        },
         {
           "target": "nsis",
           "arch": [
@@ -44,9 +40,12 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "工业机器人认知与控制虚拟实验教学系统"
+      "createStartMenuShortcut": true,
+      "shortcutName": "工业机器人虚拟实验平台",
+      "artifactName": "RobotLab-Windows-Setup-x64.exe"
     }
   },
   "dependencies": {
